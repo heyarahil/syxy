@@ -50,9 +50,20 @@
         }
         .hero {
             position: relative;
+            /* Fallback for older browsers */
             min-height: 100vh;
+            /* JavaScript fallback using CSS variable */
+            min-height: calc(var(--vh, 1vh) * 100);
+            /* Modern fix: stays perfectly within the visible screen */
+            min-height: 100dvh;
             width: 100%;
             overflow: hidden;
+            /* Prevent smoke from hitting the very top glass edge */
+            padding-top: env(safe-area-inset-top);
+            box-sizing: border-box;
+            /* Soft transition so smoke disappears smoothly before reaching top */
+            -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 8%);
+            mask-image: linear-gradient(to bottom, transparent 0%, black 8%);
         }
         .hero video {
             position: absolute;
@@ -77,7 +88,12 @@
         }
         @media (max-width: 820px) {
             .hero {
+                /* Fallback for older browsers */
                 min-height: clamp(60vh, 70vh, 80vh);
+                /* JavaScript fallback using CSS variable */
+                min-height: clamp(calc(var(--vh, 1vh) * 60), calc(var(--vh, 1vh) * 70), calc(var(--vh, 1vh) * 80));
+                /* Modern fix: use dynamic viewport height */
+                min-height: clamp(60dvh, 70dvh, 80dvh);
             }
         }
         .hero .video-fade {
@@ -241,6 +257,19 @@
     </div>
 
     <script>
+        // Dynamic viewport height fix for mobile browsers
+        (function() {
+            function adjustViewport() {
+                // We use window.innerHeight to get the exact usable pixel height
+                let vh = window.innerHeight * 0.01;
+                document.documentElement.style.setProperty('--vh', `${vh}px`);
+            }
+            
+            window.addEventListener('resize', adjustViewport);
+            window.addEventListener('orientationchange', adjustViewport);
+            adjustViewport();
+        })();
+
         // Video fade effect on scroll
         (function() {
             const hero = document.querySelector('.hero');
